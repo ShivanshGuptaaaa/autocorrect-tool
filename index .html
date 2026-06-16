@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autocorrect Tool</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap');
+
+    :root {
+      --primary: #1E3A5F;
+      --primary-dark: #152d4a;
+      --primary-light: #2a4f7c;
+      --white: #ffffff;
+      --bg: #E8EDF2;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-500: #64748b;
+      --gray-700: #334155;
+      --gray-900: #0f172a;
+      --error-red: #dc2626;
+      --error-bg: #fef2f2;
+      --correct-green: #16a34a;
+      --correct-bg: #f0fdf4;
+      --shadow: 0 4px 24px rgba(30, 58, 95, 0.10);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      color: var(--gray-900);
+    }
+
+    main {
+      max-width: 860px;
+      margin: 48px auto;
+      padding: 0 20px 60px;
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+      letter-spacing: -1px;
+    }
+
+    .subtitle {
+      color: var(--gray-500);
+      font-size: 16px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      border: 2px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      color: var(--gray-900);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      border-color: var(--primary-light);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--primary);
+      border: 1.5px solid var(--gray-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-200);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+
+    .btn-sm:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-ignore {
+      background: var(--gray-200);
+      color: var(--gray-700);
+    }
+
+    .btn-ignore:hover {
+      background: #cdd5de;
+    }
+
+    #output-area {
+      display: none;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      flex: 1;
+      min-width: 100px;
+      border: 1px solid var(--gray-200);
+    }
+
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--gray-500);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .highlighted-text {
+      font-size: 16px;
+      line-height: 1.8;
+      padding: 16px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1.5px solid var(--gray-200);
+      margin-bottom: 20px;
+      min-height: 80px;
+    }
+
+    .misspelled {
+      background: #fee2e2;
+      color: var(--error-red);
+      border-bottom: 2px solid var(--error-red);
+      border-radius: 3px;
+      padding: 1px 3px;
+      cursor: pointer;
+      position: relative;
+      font-weight: 500;
+    }
+
+    .misspelled:hover {
+      background: #fecaca;
+    }
+
+    .corrections-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .correction-item {
+      background: var(--error-bg);
+      border: 1.5px solid #fca5a5;
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .wrong-word {
+      font-weight: 600;
+      color: var(--error-red);
+      font-size: 16px;
+      text-decoration: line-through;
+      flex: 0 0 auto;
+    }
+
+    .arrow {
+      color: var(--gray-500);
+      font-size: 18px;
+      flex: 0 0 auto;
+    }
+
+    .suggestions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .no-errors {
+      background: var(--correct-bg);
+      border: 1.5px solid #86efac;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: var(--correct-green);
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .corrected-output {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .corrected-text {
+      font-size: 16px;
+      line-height: 1.8;
+      padding: 16px;
+      background: var(--correct-bg);
+      border-radius: 12px;
+      border: 1.5px solid #86efac;
+      color: var(--gray-900);
+      min-height: 80px;
+    }
+
+    .corrected-word {
+      background: #bbf7d0;
+      color: var(--correct-green);
+      font-weight: 600;
+      border-radius: 3px;
+      padding: 1px 3px;
+    }
+
+    .copy-btn {
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--primary);
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 24px;
+      color: var(--primary-light);
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--bg);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .examples {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .example-chip {
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      border: 1.5px solid var(--gray-300);
+      font-family: 'Inter', sans-serif;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .example-chip:hover {
+      background: var(--gray-200);
+      border-color: var(--primary-light);
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 0 12px 40px; }
+      h1 { font-size: 26px; }
+      .stat-num { font-size: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main>
+    <h1>✏️ Autocorrect Tool</h1>
+    <p class="subtitle">Paste or type text below — AI will find and fix spelling mistakes instantly.</p>
+
+    <div class="card">
+      <div class="card-label">Try an example</div>
+      <div class="examples">
+        <button class="example-chip" onclick="loadExample(1)">Business email</button>
+        <button class="example-chip" onclick="loadExample(2)">Student essay</button>
+        <button class="example-chip" onclick="loadExample(3)">Social media post</button>
+      </div>
+
+      <div class="card-label">Your Text</div>
+      <textarea id="input-text"
+        placeholder="Type or paste your text here… e.g. 'I recieved a mesage from the managment team'"></textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="checkSpelling()">🔍 Check Spelling</button>
+        <button class="btn-secondary" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <div class="loading" id="loading">
+      <span class="spinner"></span> Analyzing your text with AI…
+    </div>
+
+    <div id="output-area">
+      <div class="card">
+        <div class="stats-row" id="stats-row"></div>
+
+        <div class="card-label">Highlighted Errors</div>
+        <div class="highlighted-text" id="highlighted-text"></div>
+
+        <div class="card-label">Corrections</div>
+        <div class="corrections-list" id="corrections-list"></div>
+
+        <div class="corrected-output" id="corrected-output">
+          <div class="card-label" style="margin-top:20px">✅ Corrected Text</div>
+          <div class="corrected-text" id="corrected-text"></div>
+          <button class="btn-primary copy-btn" onclick="copyText()">📋 Copy Corrected Text</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="autocorrect.js"></script>
+</body>
+
+</html>
